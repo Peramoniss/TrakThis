@@ -1,0 +1,39 @@
+@using System.Security.Claims
+@{
+    bool isEdit = Model?.Id > 0; // Determine if editing or creating
+}
+
+@model TrakThis.Models.ListModel
+
+<h2>@(isEdit ? "Edit List" : "Create List")</h2>
+<form asp-action=@(isEdit ? "Edit" : "Create") asp-method="post" enctype="multipart/form-data"> @*asp-route-listId=@(isEdit ? Model.Id : "")*@
+    <input type="hidden" asp-for="Id" value="@(isEdit ? Model.Id : 0)"/>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Name</label>
+        <input asp-for="Name" class="form-control" required/>
+        <span asp-validation-for="Name" class="text-danger"></span> @*span asp-validation-for faz com que o campo seja validado conforme definido no model antes de enviar pro servidor, evitando erros na submissão antes mesmo de enviar os dados pro servidor*@
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ImageFile" class="form-label">Upload Image</label>
+        <input asp-for="ImageFile" type="file" class="form-control">
+    </div>
+
+    <button type="submit" class="btn btn-primary">@(isEdit ? "Save Changes" : "Create List")</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+@* <div class="text-center">
+    <h1 class="display-4">Registration</h1>
+    <p>Pretend there's a form here.</p>
+</div> *@

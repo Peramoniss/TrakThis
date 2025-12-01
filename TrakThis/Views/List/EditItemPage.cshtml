@@ -1,0 +1,39 @@
+@model TrakThis.Models.ListItemModel
+
+<form method="post" asp-action="EditItem" asp-route-itemId="@Model.Id" enctype="multipart/form-data">
+    <div class="form-group">
+        <label for="itemName">Item Name</label>
+        <input type="text" class="form-control" id="itemName" name="Name" value="@Model.Name" required />
+    </div>
+
+    <div class="form-group">
+        <label for="itemDescription">Item Description</label>
+        <textarea class="form-control" id="itemDescription" name="Description">@Model.Description</textarea>
+    </div>
+    
+    <div class="form-group">
+        <label for="timestamp">Timestamp</label>
+        <input type="datetime-local" class="form-control" id="timestamp" name="Timestamp" value="@(Model.Timestamp.HasValue ? Model.Timestamp.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+    </div>
+    
+    <!-- Rating Input -->
+    <div class="form-group">
+        <label for="rating">Rating</label>
+        <input type="number" class="form-control" id="rating" name="Rating" value="@Model.Rating"/>
+    </div>
+
+    <div class="form-group">
+        <label for="backgroundColor">Background Color</label>
+        <input type="color" class="form-control" id="backgroundColor" name="BackgroundColor" value="@Model.BackgroundColor"/>
+    </div>
+
+    <!-- Image Upload -->
+    <div class="form-group">
+        <label for="itemImage">Upload Image</label>
+        <input type="file" class="form-control" id="itemImage" name="ImageFile" />
+    </div>
+
+    <input type="hidden" name="ListId" value="@Model.OwningListId" /> <!-- Hidden field for list ID -->
+    <!-- other fields for the item -->
+    <button type="submit" class="btn btn-primary">Edit Item</button>
+</form>

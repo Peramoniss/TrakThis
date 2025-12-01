@@ -1,0 +1,92 @@
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Dashboard Page";
+}
+
+@* @model TrakThis.Models.LoginModel *@
+@model IEnumerable<TrakThis.Models.ListModel>
+
+<h2>Dashboard de @User.FindFirst(ClaimTypes.Name)?.Value</h2>
+
+<div>
+    @* <button class="btn btn-primary"><a asp-controller="List" asp-action="Create">Create List</a></button> *@
+    <form asp-controller="List" asp-action="Create" method="get">
+        <button type="submit" class="btn btn-primary">Create List</button>
+    </form>
+</div>
+
+
+<h2>@User.FindFirst(ClaimTypes.Name)?.Value's Lists</h2>
+
+@if (!Model.Any())
+{
+    <p>You haven't created any lists yet.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var list in Model)
+        {
+            <li class="list-group-item d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        @if (list.ImageFilePath != null)
+                        {
+                            <div style="text-align: center; width: 100px; height: 100px;">
+                                <img src="@list.ImageFilePath" alt="Image for @list.Name" class="img-fluid img-thumbnail" style="max-width: 100px; max-height: 100px; object-fit: cover;">
+                            </div>
+                        }
+                        else
+                        {
+                            <img src="~/img/default-image.png" alt="Default Image" class="img-fluid img-thumbnail" style="max-width: 100px; max-height: 100px; object-fit: cover;">             
+                        }
+                    </div>
+                    <div>
+                        <h4>
+                            <a asp-controller="List" asp-action="Details" asp-route-username="@list.Owner.username" asp-route-listname="@list.Name">
+                                @list.Name
+                            </a>
+                        </h4>
+                        <p>@list.Description</p>
+                    </div>
+                </div>
+
+                <!-- Buttons aligned to the right -->
+                <div class="ms-auto">
+                    <a asp-controller="List" asp-action="Edit" asp-route-id="@list.Id" class="btn btn-warning btn-sm me-2">Edit</a>
+                    <form asp-controller="List" asp-action="Delete" asp-route-id="@list.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this list?');">Delete</button>
+                    </form>
+                </div>
+            </li>
+        }
+    </ul>
+
+
+}
+@* 
+<form asp-action="Login" asp method="post">
+    <div class="mb-3">
+        <label asp-for="username" class="form-label"></label>
+        <input asp-for="username" class="form-control" required/>
+        <span asp-validation-for="username" class="text-danger"></span> @*span asp-validation-for faz com que o campo seja validado conforme definido no model antes de enviar pro servidor, evitando erros na submissão antes mesmo de enviar os dados pro servidor*@
+    @* </div>
+
+    <div class="mb-3">
+        <label asp-for="password" class="form-label">Password</label>
+        <input asp-for="password" type="password" class="form-control" required/>
+        <span asp-validation-for="password" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Register</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+} *@
+
+
+@* <div class="text-center">
+    <h1 class="display-4">Registration</h1>
+    <p>Pretend there's a form here.</p>
+</div> *@

@@ -1,0 +1,10 @@
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.gif
+*.webp
+
+appsettings.json
+appsettings*.json
+*.rar

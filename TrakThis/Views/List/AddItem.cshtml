@@ -1,0 +1,42 @@
+<h2>Add Item to @Model.Name</h2>
+
+@*Can't use asp-for in the form because the model passed here is a List, not a ListItem. I need the listId so it is used in the model, but the for now needs to be more manual*@
+<form asp-controller="List" asp-action="CreateItem" enctype="multipart/form-data" method="post">
+    <div class="form-group">
+        <label for="itemName">Item Name</label>
+        <input type="text" class="form-control" id="itemName" name="Name" required />
+    </div>
+
+    <div class="form-group">
+        <label for="itemDescription">Item Description</label>
+        <textarea class="form-control" id="itemDescription" name="Description"></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label for="timestamp">Timestamp</label>
+        <input type="datetime-local" class="form-control" id="timestamp" name="Timestamp" />
+    </div>
+    
+    <!-- Rating Input -->
+    <div class="form-group">
+        <label for="rating">Rating</label>
+        <input type="number" class="form-control" id="rating" name="Rating" min="1" max="10" />
+    </div>
+
+    @* para setar o index, um campo numérico com min=1 e max=@ViewBag.MaxItems (indicando o ranking dele). O próprio usuário define o ranking, podendo empatar e tal, e depois ordena pelo ranking. Se ordenar pelo ranking, uma bolinha mostrando ele aparece*@
+
+    <div class="form-group">
+        <label for="backgroundColor">Background Color</label>
+        <input type="color" class="form-control" id="backgroundColor" name="BackgroundColor" value="" />
+    </div>
+
+    <!-- Image Upload -->
+    <div class="form-group">
+        <label for="itemImage">Upload Image</label>
+        <input type="file" class="form-control" id="itemImage" name="ImageFile" />
+    </div>
+
+    <input type="hidden" name="ListId" value="@Model.Id" /> <!-- Hidden field for list ID -->
+    
+    <button type="submit" class="btn btn-primary">Add Item</button>
+</form>

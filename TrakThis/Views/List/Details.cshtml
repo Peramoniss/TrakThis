@@ -1,0 +1,488 @@
+@model TrakThis.Models.ListModel
+
+@{
+    bool isEditMode = false;
+}
+
+<style>
+    .list-details .row {
+        margin-bottom: 20px;
+    }
+
+    .list-details .img-thumbnail {
+        border-radius: 8px;
+    }
+
+    .item-card {
+        border: 1px solid #ddd;
+        padding: 10px;
+        background-color: #f9f9f9;
+        text-align: center;
+        border-radius: 8px;
+    }
+
+    .item-card img {
+        width: 100%;
+        height: auto; /* Allow height to adjust based on the width */
+        max-width: 200px; /* Set a max width for the image */
+        object-fit: cover; /* Keep the image covering the space */
+        border-radius: 4px;
+    }
+
+    .item-card label {
+        font-size: clamp(14px, 4vw, 16px); /* Dynamic font size */
+        font-weight: bold;
+        margin-top: 10px;
+        text-align: center;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis; /* Adds "..." for overflow */
+        max-width: 200px;  /* Control the maximum width */
+        width: 100%;  /* Ensure it takes up the full width available */
+    }
+
+    /* Initially hide the description */
+    .description-overlay {
+        position: absolute;
+        transform: translateY(-100%) translateX(5px);
+        width: 203px; /* Same as image width */
+        height: 300px; /* Same as image height */
+        background: rgba(255, 255, 255, 0.75); /* Semi-transparent white */
+        color: black;
+        text-align: center;
+        padding: 10px;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.4;
+        overflow-y: auto; /* Enables scrolling for longer descriptions */
+        opacity: 0; /* Hidden initially */
+        transition: opacity 0.3s ease-in-out;
+    }
+
+    /* Show description and hide image on hover */
+    .item-card:hover .item-image {
+        opacity: 0.5;
+    }
+
+    .item-card:hover .description-overlay {
+        opacity: 0.85;
+    }
+
+    .item-card.edit-mode:hover .description-overlay {
+        opacity: 0;
+    }
+
+    .item-card:hover .description-overlay p{
+        opacity: 1;
+    }
+
+    .item-card.edit-mode:hover .description-overlay p{
+        opacity: 0;
+    }
+
+    .divider{
+        border: none;
+        height: 3px; /* Thickness */
+        background: linear-gradient(to right, transparent, black, transparent); /* Fades at edges */
+        margin: 20px 0; /* Adds spacing */
+    }
+
+    .rating-label {
+        position: absolute;
+        margin-top: 10px;
+        background: #871cb4; /* Change color as needed */
+        color: white;
+        font-weight: bold;
+        padding: 5px 15px;
+        transform: rotate(-20deg) translateY(-8px); /* Slight diagonal tilt */
+        font-size: 14px;
+        border-radius: 5px;
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        width: 65px;
+        z-index: 5;
+    } 
+
+    .item-card:hover .rating-label {
+        opacity: 0.2;
+    }
+
+    .item-card.edit-mode:hover .rating-label {
+        opacity: 1;
+    }
+
+    .list-details {
+        display: flex;
+        align-items: center;
+        gap: 20px; /* Controls space between image and text */
+        flex-wrap: wrap; /* Ensures proper wrapping on mobile */
+    }
+
+    .list-details .col-md-3 {
+        flex: 0 0 auto; /* Prevents it from stretching */
+        max-width: 200px; /* Matches image size */
+    }
+
+    .list-details .col-md-9 {
+        flex-grow: 1; /* Allows text to take available space */
+        min-width: 250px; /* Prevents text from becoming too narrow */
+    }
+
+    .edit-icon {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 50px;
+        height: 50px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        border: 2px solid rgba(0, 0, 0, 1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .edit-icon:hover {
+        background: rgba(0, 0, 0, 1);
+    }
+
+    .edit-button {
+        position: absolute;
+        top: 125px;
+        left: 85px;
+        width: 60px;
+        height: 60px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        cursor: default !important;
+        transition: background 0.3s;
+        opacity: 0;
+        z-index: 6;
+    }
+
+    .item-card.edit-mode:hover .edit-button {
+        opacity: 1;
+        cursor: pointer !important;
+    }
+
+    .remove-button {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 40px;
+        height: 40px;
+        background: rgba(200, 0, 0, 0.7);
+        color: white;
+        border: 2px solid rgba(255, 0, 0, 1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        cursor: default !important;
+        transition: background 0.3s;
+        opacity: 0;
+        z-index: 6;
+    }
+
+    .item-card.edit-mode:hover .remove-button {
+        opacity: 1;
+        cursor: pointer !important;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px; /* Space between the buttons and text */
+        margin-bottom: 10px;
+    }
+
+    .pagination-btn {
+        padding: 5px 15px; /* Adjust button padding */
+        font-size: 14px; /* Reduce button text size */
+        line-height: 1.5; /* Vertically center the text in the button */
+        height: 30px; /* Set a consistent button height */
+        width: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pagination-text {
+        font-size: 14px;
+        line-height: 30px; /* Center the text vertically with the button */
+        margin: 0; /* Remove default margin */
+    }
+
+</style>
+
+<script>
+    let isEditMode = false;
+
+    function deleteItem(event) {
+        const userConfirmed = confirm("Are you sure you want to delete this item?");
+
+        if (!userConfirmed) {
+            console.log("Item deletion canceled");
+            return; // Exit if the user cancels
+        }
+
+        const clickedCard = event.target.closest('.item-card');
+    
+        // Get the item ID (make sure the item ID is stored in a data attribute in the card)
+        const itemId = clickedCard.getAttribute('data-item-id');  // Make sure you have a data-item-id attribute in the HTML
+
+        if (!itemId) {
+            console.log("Item ID not found!");
+            return;
+        }
+
+        // Send the delete request to the server
+        fetch(`/List/DeleteItem/${itemId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                // If delete is successful, remove the card from the page
+                console.log("Item deleted successfully");
+                clickedCard.remove();
+                window.location.reload();
+            } else {
+                console.log("Failed to delete item");
+            }
+        })
+        .catch(error => {
+            console.log("Error deleting item:", error);
+        });
+    }
+
+    function editItem(event) {
+        const clickedCard = event.target.closest('.item-card');
+
+        // Get the item ID (make sure the item ID is stored in a data attribute in the card)
+        const itemId = clickedCard.getAttribute('data-item-id');  // Make sure you have a data-item-id attribute in the HTML
+
+        if (!itemId) {
+            console.log("Item ID not found!");
+            return;
+        }
+
+        // Redirect the user to the edit page for the selected item
+        window.location.href = `/List/EditItemPage/${itemId}`;
+    }
+
+
+    function toggleFlag() {
+        isEditMode = !isEditMode;
+
+        const button = document.querySelector('.edit-icon');
+        if(isEditMode){
+            button.style.background = "rgba(155, 0, 0, 1)"; // Example style change
+            button.style.border = "2px solid rgba(255, 0, 0, 1)"; // Example style change
+            button.textContent = "❌";
+            
+            const elements = document.querySelectorAll('.item-card'); 
+            elements.forEach(element => {
+                // Apply changes to each element here
+                element.classList.add("edit-mode"); // Example style change
+            });
+
+            const deletions = document.querySelectorAll('.remove-button'); 
+            const editions = document.querySelectorAll('.edit-button'); 
+            deletions.forEach(element => {
+                // Apply changes to each element here
+                element.addEventListener('click', deleteItem);
+            });
+            editions.forEach(element => {
+                // Apply changes to each element here
+                element.addEventListener('click', editItem);
+            });
+        }else{
+            button.style.background = "rgba(0, 0, 0, 0.7)"; // Example style change
+            button.style.border = "2px solid rgba(0, 0, 0, 1)"; // Example style change
+            button.textContent = "✏️";
+
+            const elements = document.querySelectorAll('.item-card'); 
+            elements.forEach(element => {
+                // Apply changes to each element here
+                element.classList.remove("edit-mode"); // Example style change
+            });
+
+            const deletions = document.querySelectorAll('.remove-button'); 
+            const editions = document.querySelectorAll('.edit-button'); 
+            deletions.forEach(element => {
+                // Apply changes to each element here
+                element.removeEventListener('click', deleteItem);
+            });
+            editions.forEach(element => {
+                // Apply changes to each element here
+                element.removeEventListener('click', editItem);
+            });
+        }
+    }
+</script>
+
+<div class="list-details mb-5 position-relative">
+    <button class="edit-icon" onclick="toggleFlag()">✏️</button> <!-- Edit icon in the top-right -->
+
+    <div class="row align-items-center" style="width: 2000px;">
+        <!-- Image on the left -->
+        <div class="col-12 col-md-3 mb-3" style="margin-bottom: 0 !important;">
+            @if (!string.IsNullOrEmpty(Model.ImageFilePath))
+            {
+                <img src="@Model.ImageFilePath" alt="Image for @Model.Name" class="img-fluid img-thumbnail">
+            }
+            else
+            {
+                <img src="~/img/default-image.png" alt="Default Image" class="img-fluid img-thumbnail">
+            }
+        </div>
+
+        <!-- Name and Description on the right -->
+        <div class="col-12 col-md-9">
+            <h1>@Model.Name</h1>
+            <p>@Model.Description</p>
+        </div>
+    </div>
+</div>
+
+<hr class="divider">
+
+<form method="get" asp-action="Details" asp-controller="List" asp-route-username="@Model.Owner.username" asp-route-listname="@Model.Name">
+    <label for="sortOrder">Sort by:</label>
+    <select id="sortOrder" name="sortOrder" class="form-control" onchange="this.form.submit()">
+        <option value="name_asc" selected="@(ViewBag.SortOrder == "name_asc" ? "selected" : null)">Name (A-Z)</option>
+        <option value="name_desc" selected="@(ViewBag.SortOrder == "name_desc" ? "selected" : null)">Name (Z-A)</option>
+        <option value="date_newest" selected="@(ViewBag.SortOrder == "date_newest" ? "selected" : null)">Timestamp (Newest First)</option>
+        <option value="date_oldest" selected="@(ViewBag.SortOrder == "date_oldest" ? "selected" : null)">Timestamp (Oldest First)</option>
+        <option value="rating_high" selected="@(ViewBag.SortOrder == "rating_high" ? "selected" : null)">Rating (Highest First)</option>
+        <option value="rating_low"selected="@(ViewBag.SortOrder == "rating_low" ? "selected" : null)">Rating (Lowest First)</option>
+        <option value="added_newest" selected="@(ViewBag.SortOrder == "added_newest" ? "selected" : null)">Most Recently Added (Newest First)</option>
+        <option value="added_oldest" selected="@(ViewBag.SortOrder == "added_oldest" ? "selected" : null)">First Added (Oldest First)</option>
+    </select>
+</form>
+
+
+<hr class="divider">
+
+<form asp-controller="List" asp-action="AddItem" method="get">
+    <input type="hidden" name="listId" value="@Model.Id" />
+    <button type="submit" class="btn btn-primary">Add New Item</button>
+</form>
+
+@if (Model.ListItems == null || !Model.ListItems.Any())
+{
+    <p>The list has not items yet.</p>
+}else{
+    <h3>Items in this list:</h3>
+
+    <div class="pagination">
+        @if (ViewBag.PageNumber > 1)
+        {
+            <a asp-controller="List" asp-action="Details" asp-route-username="@Model.Owner.username"
+                asp-route-listname="@Model.Name"
+            asp-route-sortOrder="@ViewBag.SortOrder"
+            asp-route-pageNumber="@(ViewBag.PageNumber - 1)"
+            class="btn btn-primary pagination-btn">Previous</a>
+        }
+
+        <span class="pagination-text">Page @ViewBag.PageNumber of @(ViewBag.TotalPages == 0 ? "1" : ViewBag.TotalPages)</span>
+
+        @if (ViewBag.PageNumber < ViewBag.TotalPages)
+        {
+            <a asp-controller="List" asp-action="Details" asp-route-username="@Model.Owner.username"
+                asp-route-listname="@Model.Name"
+            asp-route-sortOrder="@ViewBag.SortOrder"
+            asp-route-pageNumber="@(ViewBag.PageNumber + 1)"
+            class="btn btn-primary pagination-btn">Next</a>
+        }
+
+    </div>
+
+    <div class="row">
+        @* @for (int i = 0; i < ViewBag.paginatedItems.Count; i++) //Model.ListItems *@
+        @foreach (var item in (List<ListItemModel>)ViewBag.paginatedItems)
+        {
+            @* var item = ViewBag.paginatedItems[i]; *@
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4" style="width: 260px;"> <!-- Grid item size for various screen sizes -->
+                <div class="item-card" data-item-id="@item.Id" style="position: relative; height: 360px; background-color: @( (item.BackgroundColor != null && !item.BackgroundColor.StartsWith("#000000") )? item.BackgroundColor : "#f9f9f9");">
+                    @if (item.Timestamp.HasValue) {<div style="font-size: 9px;">📆@item.Timestamp.Value.ToString("yyyy-MM-dd")📆</div>}
+                    @if (item.Rating != null) {<div class="rating-label">@item.Rating</div>}
+                    <button class="edit-button">✏️</button> @**@
+                    <button class="remove-button">🗑️</button>
+                    @if (!string.IsNullOrEmpty(item.ImageFilePath))
+                    {
+                        <img src="@item.ImageFilePath" alt="@item.Name" class="img-fluid item-image" style="object-fit: cover; height: 300px; width: 205px;">
+                    }
+                    else
+                    {
+                        <img src="~/img/default-image.png" alt="Default Image" class="img-fluid item-image" style="object-fit: cover; height: 300px; width: 205px;">
+                    }
+
+                    <div class="description-overlay">
+                        <p>@item.Description</p>
+                    </div>
+                    <label class="mt-2 item-title" title="@item.Name">@item.Name</label>
+                </div>
+            </div>
+        }
+    </div>
+
+    <script>
+        function adjustFontSize() {
+            // Select all the labels with the 'item-title' class
+            const labels = document.querySelectorAll('.item-title');
+            
+            labels.forEach(label => {
+                const parentWidth = label.parentElement.offsetWidth;
+                let fontSize = 16;  // Start with a base font size
+                label.style.fontSize = `${fontSize}px`;
+
+                // Gradually reduce font size to fit the label inside the parent container
+                while (label.scrollWidth > label.clientWidth && fontSize > 10) {
+                    fontSize -= 1;
+                    label.style.fontSize = `${fontSize}px`;
+                }
+            });
+        }
+
+        // Run the function on window resize or initial load
+        window.addEventListener('resize', adjustFontSize);
+        window.addEventListener('load', adjustFontSize);
+    </script>
+}
+
+<div class="pagination">
+    @if (ViewBag.PageNumber > 1)
+    {
+        <a asp-controller="List" asp-action="Details" asp-route-username="@Model.Owner.username"
+            asp-route-listname="@Model.Name"
+           asp-route-sortOrder="@ViewBag.SortOrder"
+           asp-route-pageNumber="@(ViewBag.PageNumber - 1)"
+           class="btn btn-primary pagination-btn">Previous</a>
+    }
+
+    <span class="pagination-text">Page @ViewBag.PageNumber of @(ViewBag.TotalPages == 0 ? "1" : ViewBag.TotalPages)</span>
+
+    @if (ViewBag.PageNumber < ViewBag.TotalPages)
+    {
+        <a asp-controller="List" asp-action="Details" asp-route-username="@Model.Owner.username"
+            asp-route-listname="@Model.Name"
+           asp-route-sortOrder="@ViewBag.SortOrder"
+           asp-route-pageNumber="@(ViewBag.PageNumber + 1)"
+           class="btn btn-primary pagination-btn">Next</a>
+    }
+
+</div>

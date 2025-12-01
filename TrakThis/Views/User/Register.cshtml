@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Register Page";
+}
+
+@model TrakThis.Models.UserModel
+
+<h2>User Registration</h2>
+
+<form asp-action="Register" method="post">
+    <div class="mb-3">
+        <label asp-for="username" class="form-label">Username</label>
+        <input asp-for="username" class="form-control" required/>
+        <span asp-validation-for="username" class="text-danger"></span> @*span asp-validation-for faz com que o campo seja validado conforme definido no model antes de enviar pro servidor, evitando erros na submissão antes mesmo de enviar os dados pro servidor*@
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="email" class="form-label">Email</label>
+        <input asp-for="email" class="form-control" required/>
+        <span asp-validation-for="email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="password" class="form-label">Password</label>
+        <input asp-for="password" type="password" class="form-control" required/>
+        <span asp-validation-for="password" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="passwordConfirm" class="form-label">Confirm Password</label>
+        <input asp-for="passwordConfirm" type="password" class="form-control" required/>
+        <span asp-validation-for="passwordConfirm" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Register</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+@* <div class="text-center">
+    <h1 class="display-4">Registration</h1>
+    <p>Pretend there's a form here.</p>
+</div> *@
